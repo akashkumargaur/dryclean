@@ -1,0 +1,33 @@
+import prisma from '../../lib/prisma';
+import { Customer } from '@prisma/client';
+
+export class CustomerService {
+  static async getCustomers(): Promise<Customer[]> {
+    return prisma.customer.findMany();
+  }
+
+  static async getCustomer(id: string): Promise<Customer | null> {
+    return prisma.customer.findUnique({
+      where: { id: parseInt(id, 10) },
+    });
+  }
+
+  static async createCustomer(data: any): Promise<Customer> {
+    return prisma.customer.create({
+      data,
+    });
+  }
+
+  static async updateCustomer(id: string, data: any): Promise<Customer | null> {
+    return prisma.customer.update({
+      where: { id: parseInt(id, 10) },
+      data,
+    });
+  }
+
+  static async deleteCustomer(id: string): Promise<Customer | null> {
+    return prisma.customer.delete({
+      where: { id: parseInt(id, 10) },
+    });
+  }
+}

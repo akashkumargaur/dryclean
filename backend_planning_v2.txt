@@ -1,0 +1,160 @@
+# Backend Plan for Laundryly-Hub (v2)
+
+This document outlines the updated plan for building a node.js backend for the Laundryly-Hub application, incorporating the newly added Admin and Advanced Search functionalities.
+
+## 1. Project Structure (node.js Modules)
+
+To maintain a clean and scalable architecture, the backend will be organized into the following node.js modules:
+
+- **`AuthModule`**: Handles user authentication (login, JWT generation) and role-based access control.
+- **`UsersModule`**: Manages staff and admin users (CRUD operations).
+- **`CustomersModule`**: Manages the laundry's clients (CRUD and search).
+- **`OrdersModule`**: Handles order creation, tracking, and management.
+- **`ServicesModule`**: Manages the garment types, pricing, and service categories.
+- **`AccountsModule`**: Manages financial data, including payments, expenses, and receivables.
+- **`AdminModule`**: Provides administrative functionalities like activity logs, business settings, and coupons.
+- **`SearchModule`**: Implements the advanced search capabilities across different data models.
+
+---
+
+## 2. Refined PostgreSQL Database Schema (DDL)
+
+This updated schema includes tables for coupons, activity logs, and more detailed expense tracking.
+
+```sql
+-- Enum types for status fields
+CREATE TYPE user_role AS ENUM ('admin', 'staff');
+CREATE TYPE order_status AS ENUM ('pending_pickup', 'in_process', 'ready_for_delivery', 'completed', 'cancelled');
+CREATE TYPE payment_method AS ENUM ('cash', 'card', 'online');
+CREATE TYPE payment_status AS ENUM ('paid', 'pending', 'failed');
+
+-- For Staff and Admin users
+CREATE TABLE "users" (
+  "id" SERIAL PRIMARY KEY,
+  "full_name" VARCHAR(255) NOT NULL,
+  "email" VARCHAR(255) UNIQUE NOT NULL,
+  "password_hash" VARCHAR(255) NOT NULL,
+  "role" user_role NOT NULL DEFAULT 'staff',
+  "created_at" TIMESTAMP WITH TIME ZONE DEFAULT (now())
+);
+
+-- For the clients of the laundry business
+CREATE TABLE "customers" (
+  "id" SERIAL PRIMARY KEY,
+  "full_name" VARCHAR(255) NOT NULL,
+  "phone_number" VARCHAR(50) UNIQUE NOT NULL,
+  "email" VARCHAR(255),
+  "address" TEXT,
+  "created_at" TIMESTAMP WITH TIME ZONE DEFAULT (now())
+);
+
+-- Services like "Dry Clean", "Wash & Fold"
+CREATE TABLE "services" (
+  "id" SERIAL PRIMARY KEY,
+  "name" VARCHAR(255) UNIQUE NOT NULL,
+  "description" TEXT
+);
+
+-- Specific garment types and their pricing
+CREATE TABLE "garment_types" (
+  "id" SERIAL PRIMARY KEY,
+  "name" VARCHAR(255) NOT NULL,
+  "service_id" INTEGER NOT NULL REFERENCES "services"("id"),
+  "price" DECIMAL(10, 2) NOT NULL,
+  "image_url" VARCHAR(255),
+  UNIQUE("name", "service_id")
+);
+
+-- Main orders table
+CREATE TABLE "orders" (
+  "id" SERIAL PRIMARY KEY,
+  "customer_id" INTEGER NOT NULL REFERENCES "customers"("id"),
+  "user_id" INTEGER NOT NULL REFERENCES "users"("id"),
+  "status" order_status NOT NULL DEFAULT 'pending_pickup',
+  "total_amount" DECIMAL(10, 2) NOT NULL,
+  "created_at" TIMESTAMP WITH TIME ZONE DEFAULT (now()),
+  "updated_at" TIMESTAMP WITH TIME ZONE DEFAULT (now())
+);
+
+-- Items within an order
+CREATE TABLE "order_items" (
+  "id" SERIAL PRIMARY KEY,
+  "order_id" INTEGER NOT NULL REFERENCES "orders"("id") ON DELETE CASCADE,
+  "garment_type_id" INTEGER NOT NULL REFERENCES "garment_types"("id"),
+  "quantity" INTEGER NOT NULL CHECK (quantity > 0),
+  "price_at_order_time" DECIMAL(10, 2) NOT NULL
+);
+
+-- Payments for orders
+CREATE TABLE "payments" (
+  "id" SERIAL PRIMARY KEY,
+  "order_id" INTEGER NOT NULL REFERENCES "orders"("id"),
+  "amount" DECIMAL(10, 2) NOT NULL,
+  "payment_method" payment_method NOT NULL,
+  "status" payment_status NOT NULL DEFAULT 'pending',
+  "transaction_id" VARCHAR(255),
+  "created_at" TIMESTAMP WITH TIME ZONE DEFAULT (now())
+);
+
+-- For tracking business expenses
+CREATE TABLE "expenses" (
+  "id" SERIAL PRIMARY KEY,
+  "description" TEXT NOT NULL,
+  "amount" DECIMAL(10, 2) NOT NULL,
+  "expense_date" DATE NOT NULL DEFAULT (now()),
+  "created_at" TIMESTAMP WITH TIME ZONE DEFAULT (now())
+);
+
+-- For managing promotional coupons
+CREATE TABLE "coupons" (
+  "id" SERIAL PRIMARY KEY,
+  "code" VARCHAR(50) UNIQUE NOT NULL,
+  "discount_percentage" DECIMAL(5, 2) NOT NULL,
+  "max_discount_amount" DECIMAL(10, 2),
+  "valid_from" DATE NOT NULL,
+  "valid_until" DATE NOT NULL,
+  "is_active" BOOLEAN DEFAULT true
+);
+
+-- For logging user activities
+CREATE TABLE "activity_logs" (
+  "id" SERIAL PRIMARY KEY,
+  "user_id" INTEGER REFERENCES "users"("id"),
+  "action" VARCHAR(255) NOT NULL,
+  "details" JSONB,
+  "created_at" TIMESTAMP WITH TIME ZONE DEFAULT (now())
+);
+```
+
+---
+
+## 3. Expanded API Routes (Endpoints)
+
+### Admin (`/admin`) - Admin Role Required
+- `GET /activity-logs`: Get a list of all user activities.
+- `POST /coupons`: Create a new coupon.
+- `PUT /coupons/:id`: Update an existing coupon.
+- `DELETE /coupons/:id`: Deactivate a coupon.
+- `GET /business-summary`: Get a summary of business metrics (total revenue, new customers, etc.).
+
+### Advanced Search (`/search`)
+- `GET /customers`: Search for customers based on name, phone, or email.
+- `GET /orders`: Search for orders based on customer, status, date range, or order ID.
+- `GET /invoices`: Search for invoices (payments) based on status, date range, or payment method.
+- `GET /expenses`: Search for expenses within a given date range.
+
+---
+
+## 4. Advanced Search Implementation (`SearchService`)
+
+The `SearchService` in the `SearchModule` will be responsible for handling complex search queries. It will dynamically build SQL queries with joins based on the provided search parameters.
+
+**Example: Searching Orders**
+- **Route:** `GET /search/orders?customerId=123&status=completed&startDate=2025-01-01&endDate=2025-08-31`
+- **Logic:**
+  1. The `SearchService` receives the query parameters.
+  2. It constructs a SQL query that joins the `orders`, `customers`, and `payments` tables.
+  3. It applies `WHERE` clauses for each provided parameter (`customer_id`, `status`, and a `created_at` date range).
+  4. The results are returned with pagination.
+
+This approach allows for flexible and powerful searching across the entire application.

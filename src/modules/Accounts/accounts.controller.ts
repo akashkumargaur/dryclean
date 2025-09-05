@@ -1,0 +1,93 @@
+import { Request, Response } from 'express';
+import { AccountsService } from './accounts.service';
+
+export const getPayments = async (req: Request, res: Response) => {
+  try {
+    const payments = await AccountsService.getPayments();
+    res.json(payments);
+  } catch (error) {
+    res.status(500).json({ message: 'Error getting payments' });
+  }
+};
+
+export const getPayment = async (req: Request, res: Response) => {
+  try {
+    const payment = await AccountsService.getPayment(req.params.id);
+    res.json(payment);
+  } catch (error) {
+    res.status(500).json({ message: 'Error getting payment' });
+  }
+};
+
+export const createPayment = async (req: Request, res: Response) => {
+  try {
+    const newPayment = await AccountsService.createPayment(req.body);
+    res.status(201).json(newPayment);
+  } catch (error) {
+    res.status(500).json({ message: 'Error creating payment' });
+  }
+};
+
+export const updatePayment = async (req: Request, res: Response) => {
+  try {
+    const updatedPayment = await AccountsService.updatePayment(req.params.id, req.body);
+    res.json(updatedPayment);
+  } catch (error) {
+    res.status(500).json({ message: 'Error updating payment' });
+  }
+};
+
+export const deletePayment = async (req: Request, res: Response) => {
+  try {
+    await AccountsService.deletePayment(req.params.id);
+    res.status(204).send();
+  } catch (error) {
+    res.status(500).json({ message: 'Error deleting payment' });
+  }
+};
+
+// Expense controllers
+export const getExpenses = async (req: Request, res: Response) => {
+  try {
+    const expenses = await AccountsService.getExpenses();
+    res.json(expenses);
+  } catch (error) {
+    res.status(500).json({ message: 'Error getting expenses' });
+  }
+};
+
+export const getExpense = async (req: Request, res: Response) => {
+  try {
+    const expense = await AccountsService.getExpense(req.params.id);
+    res.json(expense);
+  } catch (error) {
+    res.status(500).json({ message: 'Error getting expense' });
+  }
+};
+
+export const createExpense = async (req: Request, res: Response) => {
+  try {
+    const newExpense = await AccountsService.createExpense(req.body);
+    res.status(201).json(newExpense);
+  } catch (error) {
+    res.status(500).json({ message: 'Error creating expense' });
+  }
+};
+
+export const updateExpense = async (req: Request, res: Response) => {
+  try {
+    const updatedExpense = await AccountsService.updateExpense(req.params.id, req.body);
+    res.json(updatedExpense);
+  } catch (error) {
+    res.status(500).json({ message: 'Error updating expense' });
+  }
+};
+
+export const deleteExpense = async (req: Request, res: Response) => {
+  try {
+    await AccountsService.deleteExpense(req.params.id);
+    res.status(204).send();
+  } catch (error) {
+    res.status(500).json({ message: 'Error deleting expense' });
+  }
+};

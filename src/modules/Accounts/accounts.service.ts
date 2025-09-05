@@ -1,0 +1,69 @@
+import prisma from '../../lib/prisma';
+import { Payment } from '@prisma/client';
+
+export class AccountsService {
+  static async getPayments(): Promise<Payment[]> {
+    return prisma.payment.findMany();
+  }
+
+  static async getPayment(id: string): Promise<Payment | null> {
+    return prisma.payment.findUnique({
+      where: { id: parseInt(id, 10) },
+    });
+  }
+
+  static async createPayment(data: any): Promise<Payment> {
+    return prisma.payment.create({
+      data,
+    });
+  }
+
+  static async updatePayment(id: string, data: any): Promise<Payment | null> {
+    return prisma.payment.update({
+      where: { id: parseInt(id, 10) },
+      data,
+    });
+  }
+
+  static async deletePayment(id: string): Promise<Payment | null> {
+    return prisma.payment.delete({
+      where: { id: parseInt(id, 10) },
+    });
+  }
+
+  // Expense methods
+  static async getExpenses(): Promise<Expense[]> {
+    return prisma.expense.findMany();
+  }
+
+  static async getExpense(id: string): Promise<Expense | null> {
+    return prisma.expense.findUnique({
+      where: { id: parseInt(id, 10) },
+    });
+  }
+
+  static async createExpense(data: any): Promise<Expense> {
+    return prisma.expense.create({
+      data: {
+        ...data,
+        expenseDate: new Date(data.expenseDate),
+      }
+    });
+  }
+
+  static async updateExpense(id: string, data: any): Promise<Expense | null> {
+    return prisma.expense.update({
+      where: { id: parseInt(id, 10) },
+      data: {
+        ...data,
+        expenseDate: data.expenseDate ? new Date(data.expenseDate) : undefined,
+      },
+    });
+  }
+
+  static async deleteExpense(id: string): Promise<Expense | null> {
+    return prisma.expense.delete({
+      where: { id: parseInt(id, 10) },
+    });
+  }
+}
