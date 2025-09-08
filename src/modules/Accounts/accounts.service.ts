@@ -1,5 +1,6 @@
 import prisma from '../../lib/prisma';
 import { Payment } from '@prisma/client';
+import { Expense } from '@prisma/client';
 
 export class AccountsService {
   static async getPayments(): Promise<Payment[]> {

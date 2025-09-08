@@ -1,5 +1,6 @@
 import prisma from '../../lib/prisma';
 import { Service } from '@prisma/client';
+import { GarmentType } from '@prisma/client';
 
 export class ServicesService {
   static async getServices(): Promise<Service[]> {
