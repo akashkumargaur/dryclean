@@ -8,9 +8,15 @@ import serviceRoutes from '../modules/Services/services.routes';
 import accountRoutes from '../modules/Accounts/accounts.routes';
 import adminRoutes from '../modules/Admin/admin.routes';
 import searchRoutes from '../modules/Search/search.routes';
-
+const cors = require('cors');
 const app = express();
 app.use(json());
+
+
+
+app.use(cors({ origin: "*" }));
+
+
 
 import { protect, admin } from './middleware/auth.middleware';
 

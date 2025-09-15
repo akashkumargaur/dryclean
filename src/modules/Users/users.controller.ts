@@ -6,6 +6,7 @@ export const getUsers = async (req: Request, res: Response) => {
     const users = await UserService.getUsers();
     res.json(users);
   } catch (error) {
+    // console.log(error)
     res.status(500).json({ message: 'Error getting users' });
   }
 };
@@ -13,8 +14,9 @@ export const getUsers = async (req: Request, res: Response) => {
 export const getUser = async (req: Request, res: Response) => {
   try {
     const user = await UserService.getUser(req.params.id);
-    res.json(user);
+    res.status(201).json(user);
   } catch (error) {
+    console.error("Error in getUser:", error); // 👈 Debug ke liye
     res.status(500).json({ message: 'Error getting user' });
   }
 };

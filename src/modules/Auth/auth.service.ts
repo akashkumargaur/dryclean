@@ -1,28 +1,41 @@
 import prisma from '../../lib/prisma';
-import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 
 export class AuthService {
-  static async login(data: any): Promise<{ token: string } | null> {
+  static async login(data: { email: string; password: string }) {
+    // 1️⃣ Find user in DB
     const user = await prisma.user.findUnique({
       where: { email: data.email },
     });
+    console.log("User from DB:", user);
 
     if (!user) {
-      return null;
+      return { ok: false, error: "Invalid email or password" };
     }
 
-    const isPasswordValid = await bcrypt.compare(data.password, user.passwordHash);
-
+    // 2️⃣ Check password (plain text for now)
+    const isPasswordValid = data.password === user.passwordHash;
     if (!isPasswordValid) {
-      return null;
+      return { ok: false, error: "Invalid email or password" };
     }
 
-    const token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET!,
-      {
-        expiresIn: '1d',
-      });
+    // 3️⃣ Generate JWT token
+    const token = jwt.sign(
+      { id: user.id, role: user.role },
+      process.env.JWT_SECRET || 'secret',
+      { expiresIn: '1d' }
+    );
 
-    return { token };
+    // 4️⃣ Return user info + token
+    return {
+      ok: true,
+      user: {
+        id: user.id,
+        fullName: user.fullName,
+        email: user.email,
+        role: user.role,
+      },
+      token,
+    };
   }
 }

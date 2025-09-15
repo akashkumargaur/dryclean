@@ -24,6 +24,7 @@ export const createOrder = async (req: Request, res: Response) => {
     const newOrder = await OrderService.createOrder(req.body);
     res.status(201).json(newOrder);
   } catch (error) {
+    console.log(error)
     res.status(500).json({ message: 'Error creating order' });
   }
 };

@@ -2,9 +2,11 @@ import { Request, Response } from 'express';
 import { SearchService } from './search.service';
 
 export const searchCustomers = async (req: Request, res: Response) => {
+  console.log('Hit The Api', req.query)
   try {
     const customers = await SearchService.searchCustomers(req.query);
     res.json(customers);
+    console.log(customers)
   } catch (error) {
     res.status(500).json({ message: 'Error searching customers' });
   }

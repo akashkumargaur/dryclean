@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { ServicesService } from './services.service';
 
 export const getServices = async (req: Request, res: Response) => {
+  console.log("Hit The Services Api")
   try {
     const services = await ServicesService.getServices();
     res.json(services);
@@ -24,6 +25,7 @@ export const createService = async (req: Request, res: Response) => {
     const newService = await ServicesService.createService(req.body);
     res.status(201).json(newService);
   } catch (error) {
+    console.log(error)
     res.status(500).json({ message: 'Error creating service' });
   }
 };
@@ -33,6 +35,7 @@ export const updateService = async (req: Request, res: Response) => {
     const updatedService = await ServicesService.updateService(req.params.id, req.body);
     res.json(updatedService);
   } catch (error) {
+    console.log(error)
     res.status(500).json({ message: 'Error updating service' });
   }
 };
@@ -52,6 +55,7 @@ export const getGarmentTypes = async (req: Request, res: Response) => {
     const garmentTypes = await ServicesService.getGarmentTypes();
     res.json(garmentTypes);
   } catch (error) {
+    console.log(error)
     res.status(500).json({ message: 'Error getting garment types' });
   }
 };
@@ -70,6 +74,7 @@ export const createGarmentType = async (req: Request, res: Response) => {
     const newGarmentType = await ServicesService.createGarmentType(req.body);
     res.status(201).json(newGarmentType);
   } catch (error) {
+    console.log(error)
     res.status(500).json({ message: 'Error creating garment type' });
   }
 };

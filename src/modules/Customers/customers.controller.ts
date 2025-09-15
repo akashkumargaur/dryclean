@@ -24,6 +24,7 @@ export const createCustomer = async (req: Request, res: Response) => {
     const newCustomer = await CustomerService.createCustomer(req.body);
     res.status(201).json(newCustomer);
   } catch (error) {
+    console.error(error)
     res.status(500).json({ message: 'Error creating customer' });
   }
 };

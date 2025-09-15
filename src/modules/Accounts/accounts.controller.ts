@@ -34,6 +34,7 @@ export const updatePayment = async (req: Request, res: Response) => {
     const updatedPayment = await AccountsService.updatePayment(req.params.id, req.body);
     res.json(updatedPayment);
   } catch (error) {
+    console.log(error)
     res.status(500).json({ message: 'Error updating payment' });
   }
 };

@@ -33,6 +33,7 @@ export const deleteCoupon = async (req: Request, res: Response) => {
     await AdminService.deleteCoupon(req.params.id);
     res.status(204).send();
   } catch (error) {
+    console.log(" Delete the Copune")
     res.status(500).json({ message: 'Error deleting coupon' });
   }
 };
