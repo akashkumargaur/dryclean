@@ -1,16 +1,31 @@
 import { Request, Response } from 'express';
 import { SearchService } from './search.service';
+// import { searchCustomer as searchCustomersService } from './search.service';
+import { AuthRequest } from '../../core/middleware/auth.middleware';
 
-export const searchCustomers = async (req: Request, res: Response) => {
-  console.log('Hit The Api', req.query)
+interface CustomerQuery {
+  name?: string;
+  phone?: string;
+  email?: string;
+}
+
+export const searchCustomers = async (req: AuthRequest, res: Response) => {
   try {
-    const customers = await SearchService.searchCustomers(req.query);
+    if (!req.user) return res.status(401).json({ message: "Unauthorized" });
+
+    const storeId = req.user.storeId;
+
+    // Cast req.query to correct type
+    const query = req.query as unknown as CustomerQuery;
+
+    const customers = await SearchService.searchCustomers(query, storeId);
     res.json(customers);
-    console.log(customers)
-  } catch (error) {
-    res.status(500).json({ message: 'Error searching customers' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Error searching customers" });
   }
 };
+
 
 export const searchOrders = async (req: Request, res: Response) => {
   try {

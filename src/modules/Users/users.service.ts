@@ -1,19 +1,33 @@
 import prisma from '../../lib/prisma';
 import { User } from '@prisma/client';
 import bcrypt from 'bcrypt';
+// users.service.ts ke upar
+import { JwtPayload } from '../../core/middleware/auth.middleware'; // path adjust karo according to folder structure
+
 
 export class UserService {
-  static async getUsers(): Promise<Omit<User, 'passwordHash'>[]> {
+  // users.service.ts
+  static async getUsers(loggedInUser: JwtPayload): Promise<Omit<User, 'passwordHash'>[]> {
+    const filter = loggedInUser.role === 'owner'
+      ? {} // owner sees all users
+      : { storeId: loggedInUser.storeId }; // staff sees only their store
+
     return prisma.user.findMany({
+      where: filter,
       select: {
         id: true,
         fullName: true,
         email: true,
         role: true,
+        storeId: true,
         createdAt: true,
+        store: { select: { id: true, name: true } },
       },
     });
   }
+
+
+
 
   static async getUser(id: string): Promise<Omit<User, 'passwordHash'> | null> {
     return prisma.user.findUnique({
@@ -23,6 +37,7 @@ export class UserService {
         fullName: true,
         email: true,
         role: true,
+        storeId: true,
         createdAt: true,
       },
     });
@@ -38,9 +53,9 @@ export class UserService {
         email: data.email,
         passwordHash,
         role: data.role,
+        storeId: data.role === "staff" ? data.storeId : null, // assign store only for staff
       },
     });
-
     const { passwordHash: _, ...userWithoutPassword } = user;
     return userWithoutPassword;
   }
@@ -64,3 +79,4 @@ export class UserService {
     });
   }
 }
+

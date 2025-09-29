@@ -60,7 +60,7 @@ CREATE TABLE "orders" (
     "user_id" INTEGER NOT NULL,
     "status" "OrderStatus" NOT NULL DEFAULT 'pending_pickup',
     "total_amount" DECIMAL(65,30) NOT NULL,
-    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "createdd_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "orders_pkey" PRIMARY KEY ("id")

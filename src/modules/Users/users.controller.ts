@@ -1,15 +1,19 @@
 import { Request, Response } from 'express';
 import { UserService } from './users.service';
+import { AuthRequest } from 'src/core/middleware/auth.middleware';
 
-export const getUsers = async (req: Request, res: Response) => {
+export const getUsers = async (req: AuthRequest, res: Response) => {
   try {
-    const users = await UserService.getUsers();
+    // users.controller.ts
+    const users = await UserService.getUsers(req.user!);
     res.json(users);
-  } catch (error) {
-    // console.log(error)
-    res.status(500).json({ message: 'Error getting users' });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Error fetching users" });
   }
 };
+
 
 export const getUser = async (req: Request, res: Response) => {
   try {
@@ -26,6 +30,7 @@ export const createUser = async (req: Request, res: Response) => {
     const newUser = await UserService.createUser(req.body);
     res.status(201).json(newUser);
   } catch (error) {
+    console.error(error)
     res.status(500).json({ message: 'Error creating user' });
   }
 };

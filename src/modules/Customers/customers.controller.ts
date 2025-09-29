@@ -20,6 +20,7 @@ export const getCustomer = async (req: Request, res: Response) => {
 };
 
 export const createCustomer = async (req: Request, res: Response) => {
+       console.log(" hit this api")
   try {
     const newCustomer = await CustomerService.createCustomer(req.body);
     res.status(201).json(newCustomer);

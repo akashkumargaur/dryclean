@@ -14,9 +14,17 @@ export class CustomerService {
 
   static async createCustomer(data: any): Promise<Customer> {
     return prisma.customer.create({
-      data,
+      data: {
+        fullName: data.fullName,
+        phoneNumber: data.phoneNumber,
+        email: data.email,
+        address: data.address,
+        storeId: data.storeId,   // ✅ direct foreign key
+      },
     });
   }
+
+
 
   static async updateCustomer(id: string, data: any): Promise<Customer | null> {
     return prisma.customer.update({

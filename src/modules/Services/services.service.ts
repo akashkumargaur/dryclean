@@ -1,10 +1,16 @@
 import prisma from '../../lib/prisma';
-import { Service } from '@prisma/client';
-import { GarmentType } from '@prisma/client';
+import { Category, Service, GarmentType } from '@prisma/client';
+
 
 export class ServicesService {
   static async getServices(): Promise<Service[]> {
-    return prisma.service.findMany();
+    return prisma.service.findMany({
+      include: {
+        garmentTypes: {
+          include: { category: true } // agar category bhi chahiye
+        }
+      }
+    });
   }
 
   static async getService(id: string): Promise<Service | null> {
@@ -33,9 +39,16 @@ export class ServicesService {
   }
 
   // GarmentType methods
-  static async getGarmentTypes(): Promise<GarmentType[]> {
-    return prisma.garmentType.findMany();
+  static async getGarmentTypes() {
+    return prisma.garmentType.findMany({
+      include: {
+        category: true,  // ye automatically category object fetch karega
+        // optional, agar service info bhi chahiye
+      },
+    });
   }
+
+
 
   static async getGarmentType(id: string): Promise<GarmentType | null> {
     return prisma.garmentType.findUnique({
@@ -47,6 +60,7 @@ export class ServicesService {
     return prisma.garmentType.create({
       data,
     });
+
   }
 
   static async updateGarmentType(id: string, data: any): Promise<GarmentType | null> {
@@ -61,4 +75,40 @@ export class ServicesService {
       where: { id: parseInt(id, 10) },
     });
   }
+
+
+
+  // // Categeroy Type
+  static async getCategories(): Promise<Category[]> {
+    return prisma.category.findMany({
+      include: { garmentTypes: true }, // agar related garments bhi chahiye
+    });
+  }
+
+  static async getCategory(id: string): Promise<Category | null> {
+    return prisma.category.findUnique({
+      where: { id: parseInt(id, 10) },
+      include: { garmentTypes: true },
+    });
+  }
+
+  static async createCategory(data: any): Promise<Category> {
+    return prisma.category.create({ data });
+  }
+
+  static async updateCategory(id: string, data: any): Promise<Category | null> {
+    return prisma.category.update({
+      where: { id: parseInt(id, 10) },
+      data,
+    });
+  }
+
+  static async deleteCategory(id: string): Promise<Category | null> {
+    return prisma.category.delete({
+      where: { id: parseInt(id, 10) },
+    });
+  }
+
 }
+
+

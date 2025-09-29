@@ -2,10 +2,11 @@ import prisma from '../../lib/prisma';
 import { Customer } from '@prisma/client';
 
 export class SearchService {
-  static async searchCustomers(query: any): Promise<Customer[]> {
+  static async searchCustomers(query: any, storeId: number): Promise<Customer[]> {
     const { name, phone, email } = query;
 
     const where: any = {
+      storeId,   // ✅ Filter by storeId
       OR: [],
     };
 
@@ -36,10 +37,9 @@ export class SearchService {
     }
 
     return prisma.customer.findMany({
-      where: where.OR.length > 0 ? where : undefined,
+      where: where.OR.length > 0 ? where : { storeId }, // agar koi search nahi to bhi storeId filter
     });
   }
-
   static async searchOrders(query: any): Promise<any[]> {
     const { customerId, status, startDate, endDate, orderId } = query;
 

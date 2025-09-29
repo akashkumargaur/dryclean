@@ -20,16 +20,18 @@ export const getPayment = async (req: Request, res: Response) => {
 };
 
 export const createPayment = async (req: Request, res: Response) => {
+  console.log(" this the payment Api")
   try {
     const newPayment = await AccountsService.createPayment(req.body);
     res.status(201).json(newPayment);
   } catch (error) {
-    console.log()
+    console.log(error)
     res.status(500).json({ message: 'Error creating payment', error });
   }
 };
 
 export const updatePayment = async (req: Request, res: Response) => {
+  console.log(" Hit the Api hit")
   try {
     const updatedPayment = await AccountsService.updatePayment(req.params.id, req.body);
     res.json(updatedPayment);

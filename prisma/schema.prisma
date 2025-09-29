@@ -14,8 +14,10 @@ model User {
   passwordHash String        @map("password_hash")
   role         UserRole      @default(staff)
   createdAt    DateTime      @default(now()) @map("created_at")
+  storeId      Int?
   activityLogs ActivityLog[]
   orders       Order[]
+  store        Store?        @relation(fields: [storeId], references: [id])
 
   @@map("users")
 }
@@ -27,6 +29,8 @@ model Customer {
   email       String?
   address     String?
   createdAt   DateTime @default(now()) @map("created_at")
+  storeId     Int
+  store       Store    @relation(fields: [storeId], references: [id])
   orders      Order[]
 
   @@map("customers")
@@ -41,16 +45,24 @@ model Service {
   @@map("services")
 }
 
+model Category {
+  id           Int           @id @default(autoincrement())
+  name         String
+  garmentTypes GarmentType[]
+}
+
 model GarmentType {
   id         Int         @id @default(autoincrement())
   name       String
   serviceId  Int         @map("service_id")
-  price      Decimal
+  categoryId Int         @map("category_id")
+  price      Decimal?
   imageUrl   String?     @map("image_url")
+  category   Category    @relation(fields: [categoryId], references: [id])
   service    Service     @relation(fields: [serviceId], references: [id])
   orderItems OrderItem[]
 
-  @@unique([name, serviceId])
+  @@unique([name, serviceId, categoryId])
   @@map("garment_types")
 }
 
@@ -62,10 +74,13 @@ model Order {
   totalAmount Decimal     @map("total_amount")
   createdAt   DateTime    @default(now()) @map("created_at")
   updatedAt   DateTime    @updatedAt @map("updated_at")
+  storeId     Int
   orderItems  OrderItem[]
   customer    Customer    @relation(fields: [customerId], references: [id])
+  store       Store       @relation(fields: [storeId], references: [id])
   user        User        @relation(fields: [userId], references: [id])
   payments    Payment[]
+
   @@map("orders")
 }
 
@@ -100,6 +115,8 @@ model Expense {
   amount      Decimal
   expenseDate DateTime @map("expense_date") @db.Date
   createdAt   DateTime @default(now()) @map("created_at")
+  storeId     Int
+  store       Store    @relation(fields: [storeId], references: [id])
 
   @@map("expenses")
 }
@@ -127,7 +144,30 @@ model ActivityLog {
   @@map("activity_logs")
 }
 
+model Permission {
+  id      Int      @id @default(autoincrement())
+  role    UserRole
+  access  String
+  allowed Boolean  @default(false)
+
+  @@unique([role, access])
+}
+
+model Store {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique    // ✅ name ko unique banaya
+  address   String?
+  phone     String?
+  email     String?
+  createdAt DateTime   @default(now()) @map("created_at")
+  customers Customer[]
+  expenses  Expense[]
+  orders    Order[]
+  users     User[]
+}
+
 enum UserRole {
+  owner
   admin
   staff
 }

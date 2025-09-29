@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import * as controller from './accounts.controller';
-
+import { canAccess } from '../../core/middleware/auth.middleware';
 const router = Router();
 
 // Payment routes
