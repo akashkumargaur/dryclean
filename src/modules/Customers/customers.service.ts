@@ -3,7 +3,16 @@ import { Customer } from '@prisma/client';
 
 export class CustomerService {
   static async getCustomers(): Promise<Customer[]> {
-    return prisma.customer.findMany();
+    return prisma.customer.findMany({
+      include: {
+        orders: {
+          include: {
+            payments: true,
+            store:true,
+          },
+        },
+      },
+    });
   }
 
   static async getCustomer(id: string): Promise<Customer | null> {
@@ -19,7 +28,7 @@ export class CustomerService {
         phoneNumber: data.phoneNumber,
         email: data.email,
         address: data.address,
-        storeId: data.storeId,   // ✅ direct foreign key
+        storeId: data.storeId,
       },
     });
   }

@@ -4,8 +4,11 @@ import { Expense } from '@prisma/client';
 
 export class AccountsService {
   static async getPayments(): Promise<Payment[]> {
-    return prisma.payment.findMany();
+    return prisma.payment.findMany({
+      include: { order: true }, // order info bhi chahiye frontend me
+    });
   }
+
 
   static async getPayment(id: string): Promise<Payment | null> {
     return prisma.payment.findUnique({

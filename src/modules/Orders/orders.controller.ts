@@ -68,9 +68,11 @@ export const createOrder = async (req: Request, res: Response) => {
 };
 
 export const updateOrder = async (req: Request, res: Response) => {
+  console.log(" Hit THe Update Api")
   try {
     const updatedOrder = await OrderService.updateOrder(req.params.id, req.body);
     res.json(updatedOrder);
+    console.log(" update data", req.body)
   } catch (error) {
     console.error(error)
     res.status(500).json({ message: 'Error updating order' });

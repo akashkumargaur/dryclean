@@ -20,7 +20,7 @@ export const getPayment = async (req: Request, res: Response) => {
 };
 
 export const createPayment = async (req: Request, res: Response) => {
-  console.log(" this the payment Api")
+  // console.log(" this the payment Api")
   try {
     const newPayment = await AccountsService.createPayment(req.body);
     res.status(201).json(newPayment);

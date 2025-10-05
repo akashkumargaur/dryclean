@@ -3,9 +3,22 @@ import { Store } from '@prisma/client';
 
 export class StoreService {
     // Get all stores
-    static async getStores(): Promise<Store[]> {
-        return prisma.store.findMany();
-    }
+ static async getStores(): Promise<Store[]> {
+    return prisma.store.findMany({
+        include: {
+            customers: {
+                include: {
+                    orders: {
+                        include: {
+                            payments: true, // include all payments of each order
+                        },
+                    },
+                },
+            },
+        },
+    });
+}
+
 
     // Get single store by id
     static async getstoreId(id: string): Promise<Store | null> {
