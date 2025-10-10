@@ -53,10 +53,16 @@ export const deletePayment = async (req: Request, res: Response) => {
 // Expense controllers
 export const getExpenses = async (req: Request, res: Response) => {
   try {
-    const expenses = await AccountsService.getExpenses();
+    const storeId = Number(req.query.storeId);
+    if (!storeId) {
+      return res.status(400).json({ message: "Store ID is required" });
+    }
+
+    const expenses = await AccountsService.getExpensesByStore(storeId); // ✅ pass storeId
     res.json(expenses);
   } catch (error) {
-    res.status(500).json({ message: 'Error getting expenses' });
+    console.error("Error fetching expenses:", error);
+    res.status(500).json({ message: "Error getting expenses" });
   }
 };
 
@@ -70,10 +76,13 @@ export const getExpense = async (req: Request, res: Response) => {
 };
 
 export const createExpense = async (req: Request, res: Response) => {
+  console.log(" Hit Expense api ")
   try {
     const newExpense = await AccountsService.createExpense(req.body);
+    console.log(req.body)
     res.status(201).json(newExpense);
   } catch (error) {
+    console.log(error)
     res.status(500).json({ message: 'Error creating expense' });
   }
 };

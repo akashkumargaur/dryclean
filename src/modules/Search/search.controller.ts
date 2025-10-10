@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { SearchService } from './search.service';
 // import { searchCustomer as searchCustomersService } from './search.service';
 import { AuthRequest } from '../../core/middleware/auth.middleware';
+import { SearchQuery } from "./search.service"
 
 interface CustomerQuery {
   name?: string;
@@ -29,9 +30,12 @@ export const searchCustomers = async (req: AuthRequest, res: Response) => {
 
 export const searchOrders = async (req: Request, res: Response) => {
   try {
-    const orders = await SearchService.searchOrders(req.query);
+    const query: SearchQuery = req.query as unknown as SearchQuery;
+    const orders = await SearchService.searchOrders(query);
     res.json(orders);
+    console.log(req.query)
   } catch (error) {
+    console.log(error)
     res.status(500).json({ message: 'Error searching orders' });
   }
 };
@@ -52,4 +56,16 @@ export const searchExpenses = async (req: Request, res: Response) => {
   } catch (error) {
     res.status(500).json({ message: 'Error searching expenses' });
   }
+}
+export const searchPayment = async (req: Request, res: Response) => {
+  try {
+    const payments = await SearchService.searchPayments(req.query);
+    res.status(200).json(payments);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to fetch payments" });
+  }
 };
+
+
+

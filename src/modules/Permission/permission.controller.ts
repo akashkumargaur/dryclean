@@ -32,7 +32,7 @@ export class PermissionController {
         }
     }
 
-    // Optional endpoint to initialize Owner with full access
+    //  Owner with full access
     static async initializeOwner(req: Request, res: Response) {
         try {
             const result = await PermissionService.initializeOwnerPermissions();

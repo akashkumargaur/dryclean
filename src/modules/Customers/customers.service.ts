@@ -2,18 +2,20 @@ import prisma from '../../lib/prisma';
 import { Customer } from '@prisma/client';
 
 export class CustomerService {
-  static async getCustomers(): Promise<Customer[]> {
+  static async getCustomers(storeId: number): Promise<Customer[]> {
     return prisma.customer.findMany({
+      where: { storeId }, // ✅ storeId parameter se aa raha hai
       include: {
         orders: {
           include: {
             payments: true,
-            store:true,
+            Store: true,
           },
         },
       },
     });
   }
+
 
   static async getCustomer(id: string): Promise<Customer | null> {
     return prisma.customer.findUnique({

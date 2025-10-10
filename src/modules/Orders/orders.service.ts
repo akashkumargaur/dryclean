@@ -32,7 +32,7 @@ export class OrderService {
         customer: true,
         user: true,
         orderItems: { include: { garmentType: true } },
-        store: true,
+        Store: true,
         payments: true,
       },
     });
@@ -56,44 +56,41 @@ export class OrderService {
   }
 
   static async createOrder(data: any): Promise<Order> {
-    const { customerId, userId, storeId, items, payments = [], status, total } = data;
+    const { customerId, userId, storeId, items, payments = [], status, discount, tax } = data;
 
-    // --- build order items ---
-    const orderItemsData = await Promise.all(
-      items.map(async (item: any) => {
-        return {
-          garmentTypeId: Number(item.garmentTypeId),
-          quantity: Number(item.qty || item.quantity),
-          priceAtOrderTime: Number(item.price),
-        };
-      })
+    const orderItemsData = items.map((item: any) => ({
+      garmentTypeId: Number(item.garmentTypeId),
+      quantity: Number(item.qty || item.quantity),
+      priceAtOrderTime: Number(item.price),
+    }));
+
+    // Use frontend total if provided
+    const totalAmount = orderItemsData.reduce(
+      (acc: number, item: { priceAtOrderTime: number; quantity: number }) =>
+        acc + item.priceAtOrderTime * item.quantity,
+      0
     );
 
-    // --- use frontend total if provided ---
-    const totalAmount =
-      typeof total === "number" && total > 0
-        ? total
-        : orderItemsData.reduce(
-          (acc, item) => acc + Number(item.priceAtOrderTime) * Number(item.quantity),
-          0
-        );
 
     return prisma.order.create({
       data: {
         customerId,
         userId,
         storeId,
-        totalAmount, // save frontend total
+        totalAmount,
+        discount,
+        tax,
         status: status || "in_process",
         orderItems: { create: orderItemsData },
         payments: payments.length
           ? {
-            create: payments.map((p: any) => ({
+            create: payments.map((p: { method: string; amount: number; status: string; reference?: string | null }) => ({
               method: p.method,
               amount: p.amount,
               status: p.status,
               reference: p.reference || null,
-            })),
+            }))
+
           }
           : undefined,
       },
@@ -102,6 +99,7 @@ export class OrderService {
         user: true,
         payments: true,
         orderItems: true,
+
       },
     });
   }

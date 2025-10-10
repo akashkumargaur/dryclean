@@ -3,10 +3,14 @@ import { CustomerService } from './customers.service';
 
 export const getCustomers = async (req: Request, res: Response) => {
   try {
-    const customers = await CustomerService.getCustomers();
+    const storeId = Number(req.query.storeId); // ✅ storeId query se le lo
+    if (!storeId) return res.status(400).json({ message: "storeId is required" });
+
+    const customers = await CustomerService.getCustomers(storeId); // ✅ pass storeId
     res.json(customers);
   } catch (error) {
-    res.status(500).json({ message: 'Error getting customers' });
+    console.error(error);
+    res.status(500).json({ message: "Error getting customers" });
   }
 };
 
@@ -20,7 +24,7 @@ export const getCustomer = async (req: Request, res: Response) => {
 };
 
 export const createCustomer = async (req: Request, res: Response) => {
-       console.log(" hit this api")
+  console.log(" hit this api")
   try {
     const newCustomer = await CustomerService.createCustomer(req.body);
     res.status(201).json(newCustomer);

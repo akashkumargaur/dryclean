@@ -57,7 +57,7 @@ export class PermissionService {
         return updated;
     }
 
-    //  Optional: Initialize all permissions for Owner with allowed=true
+    //   Owner with allowed=true
     static async initializeOwnerPermissions() {
         const allPermissions = await prisma.permission.findMany();
         const ownerRole = UserRole.owner;

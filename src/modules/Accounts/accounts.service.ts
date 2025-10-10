@@ -36,8 +36,11 @@ export class AccountsService {
   }
 
   // Expense methods
-  static async getExpenses(): Promise<Expense[]> {
-    return prisma.expense.findMany();
+  static async getExpensesByStore(storeId: number): Promise<Expense[]> {
+    return prisma.expense.findMany({
+      where: { storeId },
+      orderBy: { expenseDate: 'desc' },
+    });
   }
 
   static async getExpense(id: string): Promise<Expense | null> {
@@ -46,12 +49,25 @@ export class AccountsService {
     });
   }
 
-  static async createExpense(data: any): Promise<Expense> {
+  static async createExpense(data: {
+    description: string;
+    amount: number;
+    expenseDate: string | Date;
+    // staff?: string;
+    // vendor?: string;
+    // mode?: string;
+    storeId: number;
+  }): Promise<Expense> {
     return prisma.expense.create({
       data: {
-        ...data,
+        description: data.description,
+        amount: data.amount,
         expenseDate: new Date(data.expenseDate),
-      }
+        // staff: data.staff ?? null,      // optional, null if undefined
+        // vendor: data.vendor ?? null,    // optional
+        // mode: data.mode ?? 'Cash',      // default to 'Cash' if undefined
+        storeId: data.storeId,
+      },
     });
   }
 

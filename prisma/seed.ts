@@ -1,4 +1,4 @@
-// prisma/seed.ts
+
 import prisma from '../src/lib/prisma';
 import { UserRole } from '@prisma/client';
 
@@ -31,15 +31,14 @@ async function main() {
                 create: {
                     role,
                     access,
-                    allowed:
-                        role === "owner" || // owner gets all access
-                        (role === "admin" ? true : false), // admin true, staff false
+                    // Only Owner gets access 
+                    allowed: role === "owner",
                 },
             });
         }
     }
 
-    console.log("✅ Permissions seeded successfully");
+    console.log(" Permissions seeded successfully");
 }
 
 main()
