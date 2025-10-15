@@ -20,55 +20,56 @@ export class StoreService {
     }
 
 
-   static async getstoreId(id: string) {
-    const storeId = parseInt(id, 10);
+    static async getstoreId(id: string) {
+        const storeId = parseInt(id, 10);
 
-    const store = await prisma.store.findUnique({
-        where: { id: storeId },
-        include: {
-            orders: {
-                include: {
-                    payments: true, // include all payments of each order
+        const store = await prisma.store.findUnique({
+            where: { id: storeId },
+            include: {
+                orders: {
+                    include: {
+                        payments: true,
+                        customer: true// include all payments of each order
+                    },
                 },
             },
-        },
-    });
+        });
 
-    if (!store) return null;
+        if (!store) return null;
 
-    // ✅ calculate total revenue
-    const revenue = store.orders.reduce((sum, order) => {
-        const total =
-            Number(order.totalAmount || 0) -
-            Number(order.discount || 0) +
-            Number(order.tax || 0);
-        return sum + total;
-    }, 0);
+        // ✅ calculate total revenue
+        const revenue = store.orders.reduce((sum, order) => {
+            const total =
+                Number(order.totalAmount || 0) -
+                Number(order.discount || 0) +
+                Number(order.tax || 0);
+            return sum + total;
+        }, 0);
 
-    // ✅ calculate total transactions and totalPaid
-    const totalTransactions = store.orders.reduce(
-        (count, order) => count + order.payments.filter((p) => p.status === "paid").length,
-        0
-    );
+        // ✅ calculate total transactions and totalPaid
+        const totalTransactions = store.orders.reduce(
+            (count, order) => count + order.payments.filter((p) => p.status === "paid").length,
+            0
+        );
 
-    const totalPaid = store.orders
-        .flatMap((order) => order.payments)
-        .filter((p) => p.status === "paid")
-        .reduce((sum, p) => sum + Number(p.amount), 0);
+        const totalPaid = store.orders
+            .flatMap((order) => order.payments)
+            .filter((p) => p.status === "paid")
+            .reduce((sum, p) => sum + Number(p.amount), 0);
 
-    return {
-        id: store.id,
-        name: store.name,
-        address: store.address,
-        phone: store.phone,
-        email: store.email,
-        createdAt: store.createdAt,
-        revenue,
-        totalTransactions,
-        totalPaid,
-        orders: store.orders, // send all orders + payments to frontend
-    };
-}
+        return {
+            id: store.id,
+            name: store.name,
+            address: store.address,
+            phone: store.phone,
+            email: store.email,
+            createdAt: store.createdAt,
+            revenue,
+            totalTransactions,
+            totalPaid,
+            orders: store.orders, // send all orders + payments to frontend
+        };
+    }
 
 
 

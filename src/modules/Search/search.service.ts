@@ -227,10 +227,10 @@ export class SearchService {
           break;
       }
     }// --------- Payment status filter ----------
-if (query.paymentStatus) {
-  const status = query.paymentStatus.toLowerCase();
-  where.status = status; // "paid", "pending", "failed"
-}
+    if (query.paymentStatus) {
+      const status = query.paymentStatus.toLowerCase();
+      where.status = status; // "paid", "pending", "failed"
+    }
 
 
     // --------- Payment method ----------

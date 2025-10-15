@@ -15,7 +15,10 @@ export class OrderService {
           include: {
             garmentType: {
               include: {
-                service: true, // ✅ include service here
+                service: true, // ✅ include service here // service name mil jayega
+                category: true
+
+
               },
             },
           },

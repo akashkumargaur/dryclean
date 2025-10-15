@@ -1,16 +1,14 @@
-/*
-  Warnings:
+-- Step 1: Add store_id column as nullable temporarily
+ALTER TABLE `orders` ADD COLUMN `store_id` INT NULL;
 
-  - You are about to drop the column `storeId` on the `orders` table. All the data in the column will be lost.
-  - Added the required column `store_id` to the `orders` table without a default value. This is not possible if the table is not empty.
+-- Step 2: Fill existing orders with a valid store_id
+-- Replace 1 with a real store ID from your `stores` table
+UPDATE `orders` SET `store_id` = 1;
 
-*/
--- DropForeignKey
-ALTER TABLE "orders" DROP CONSTRAINT "orders_storeId_fkey";
+-- Step 3: Make store_id NOT NULL now that all rows have a value
+ALTER TABLE `orders` MODIFY COLUMN `store_id` INT NOT NULL;
 
--- AlterTable
-ALTER TABLE "orders" DROP COLUMN "storeId",
-ADD COLUMN     "store_id" INTEGER NOT NULL;
-
--- AddForeignKey
-ALTER TABLE "orders" ADD CONSTRAINT "orders_store_id_fkey" FOREIGN KEY ("store_id") REFERENCES "Store"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+-- Step 4: (Optional) Add foreign key constraint if not automatically added
+ALTER TABLE `orders`
+ADD CONSTRAINT `orders_store_id_fkey`
+FOREIGN KEY (`store_id`) REFERENCES `stores`(`id`);

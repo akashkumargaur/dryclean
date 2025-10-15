@@ -28,7 +28,7 @@ export const getOrders = async (req: AuthRequest, res: Response) => {
     const orders = await OrderService.getOrdersByStore(storeId);
 
     res.json(orders);
-    console.log(orders)
+    // console.log(orders)
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Error getting orders" });

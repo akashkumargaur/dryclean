@@ -69,3 +69,5 @@ export const deleteStore = async (req: Request, res: Response) => {
         res.status(500).json({ ok: false, message: 'Error deleting store' });
     }
 };
+
+
